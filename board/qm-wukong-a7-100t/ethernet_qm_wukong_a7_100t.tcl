@@ -1,8 +1,10 @@
 set files [list \
-  [file normalize "../../ethernet/verilog-ethernet/rtl/eth_mac_mii_fifo.v"] \
-  [file normalize "../../ethernet/verilog-ethernet/rtl/eth_mac_mii.v"] \
+  [file normalize "../../ethernet/verilog-ethernet/rtl/eth_mac_1g_gmii_fifo.v"] \
+  [file normalize "../../ethernet/verilog-ethernet/rtl/eth_mac_1g_gmii.v"] \
+  [file normalize "../../ethernet/verilog-ethernet/rtl/ssio_sdr_out.v"] \
   [file normalize "../../ethernet/verilog-ethernet/rtl/ssio_sdr_in.v"] \
-  [file normalize "../../ethernet/verilog-ethernet/rtl/mii_phy_if.v"] \
+  [file normalize "../../ethernet/verilog-ethernet/rtl/gmii_phy_if.v"] \
+  [file normalize "../../ethernet/verilog-ethernet/rtl/oddr.v"] \
   [file normalize "../../ethernet/verilog-ethernet/lib/axis/rtl/axis_adapter.v"] \
   [file normalize "../../ethernet/verilog-ethernet/lib/axis/rtl/axis_async_fifo.v"] \
   [file normalize "../../ethernet/verilog-ethernet/lib/axis/rtl/axis_async_fifo_adapter.v"] \
@@ -19,5 +21,7 @@ set files [list \
   [file normalize ../../ethernet/verilog-ethernet/lib/axis/syn/vivado/sync_reset.tcl] \
   [file normalize ../../ethernet/verilog-ethernet/lib/axis/syn/vivado/axis_async_fifo.tcl] \
   [file normalize ../../ethernet/verilog-ethernet/syn/vivado/eth_mac_fifo.tcl] \
+  [file normalize ../../ethernet/verilog-ethernet/syn/vivado/eth_mac_1g_gmii.tcl] \
+  [file normalize ../../ethernet/verilog-ethernet/syn/vivado/gmii_phy_if.tcl] \
 ]
 add_files -norecurse -fileset $constraint_fileset $files

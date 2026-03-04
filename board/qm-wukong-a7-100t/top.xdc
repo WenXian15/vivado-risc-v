@@ -13,3 +13,6 @@ create_clock -name sys_clk_pin -period 10.00 [get_ports sys_clock]
 
 ## Reset button
 set_property -dict { PACKAGE_PIN H7 IOSTANDARD LVCMOS33 } [get_ports reset];
+
+
+## Todo : LEDs PMOD Header J13 

@@ -103,7 +103,7 @@ eth_mac_inst (
     .rx_axis_tlast(rx_axis_tlast),
     .rx_axis_tuser(rx_axis_tuser),
 
-    .rgmii_rx_clk(rgmii_rx_clk_delay),
+    .rgmii_rx_clk(rgmii_rx_clk_delay_lut),
     .rgmii_rx_ctl(rgmii_rx_ctl_delay),
     .rgmii_rxd(rgmii_rxd_delay),
 
@@ -127,7 +127,6 @@ eth_mac_inst (
     .cfg_rx_enable(1'b1)
 );
 
-
 (* IODELAY_GROUP = "rgmii_idelay_group" *)
 IDELAYCTRL rgmii_idelay_control_block (
     .REFCLK(clock200),
@@ -135,7 +134,7 @@ IDELAYCTRL rgmii_idelay_control_block (
     .RDY()
 );
 
-/*
+
 (* IODELAY_GROUP = "rgmii_idelay_group" *)
 IDELAYE2 #(
     .IDELAY_TYPE("FIXED"),
@@ -156,9 +155,19 @@ rgmii_idelay_clk (
     .LDPIPEEN(1'b0),
     .REGRST(1'b0)
 );
-*/
+
 // IDELEYE3 does not allow DATAOUT to drive BUFG* (Error DRC REQP-1741)
 // Reference : https://adaptivesupport.amd.com/s/question/0D52E00006hpRavSAE/idelaye3-output-cannot-drive-a-bufg-in-ultrascale?language=ja
+
+wire rgmii_rx_clk_delay_lut;
+
+(*dont_touch= "yes") LUT1#(
+    .INIT(2'b10)
+) rgmii_rx_clk_delay_lut (
+    .I0(rgmii_rx_clk_delay),
+    .O(rgmii_rx_clk_delay_lut)
+)
+
 assign rgmii_rx_clk_delay = rgmii_rx_clk;
 /*
     (* IODELAY_GROUP = "rgmii_idelay_group" *)

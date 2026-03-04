@@ -1,11 +1,11 @@
 module ethernet_qm_wukong_a7_100t (
     (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 reset RST" *)
     (* X_INTERFACE_PARAMETER = "POLARITY ACTIVE_HIGH" *)
-    input wire reset,
+    input reset,
 
-    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clock25 CLK" *)
-    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF TX_AXIS:RX_AXIS, ASSOCIATED_RESET reset" *)
-    input wire clock,
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clock125 CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF TX_AXIS:RX_AXIS, ASSOCIATED_RESET reset, FREQ_HZ 125000000" *)
+    input wire clock125,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:axis:1.0 TX_AXIS TDATA" *)
     input wire [7:0] tx_axis_tdata,
@@ -35,46 +35,54 @@ module ethernet_qm_wukong_a7_100t (
 
     output wire [15:0] status_vector,
 
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII TXD" *)
-    output wire [3:0] mii_txd, // Ethernet transmit data (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII TX_EN" *)
-    output wire mii_tx_en, // Ethernet transmit enable (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII RXD" *)
-    input wire [3:0] mii_rxd, // Ethernet receive data (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII RX_DV" *)
-    input wire mii_rx_dv, // Ethernet receive data valid (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII RX_ER" *)
-    input wire mii_rx_er, // Ethernet receive error (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII CRS" *)
-    input wire mii_crs, // Ethernet carrier sense (optional)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII COL" *)
-    input wire mii_col, // Ethernet collision (optional)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII TX_CLK" *)
-    input wire mii_tx_clk, // Ethernet transmit clock (required)
-    (* X_INTERFACE_INFO = "xilinx.com:interface:mii:1.0 MII RX_CLK" *)
-    input wire mii_rx_clk // Ethernet receive clock (required)
+
+    // GMII - Gigabit Media Independent Interface
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII TXD" *)
+    output [7:0] gmii_txd, // Ethernet transmit data. (required)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII TX_EN" *)
+    output gmii_tx_en, // Ethernet transmit enable. (required)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII TX_ER" *)
+    output gmii_tx_er, // Ethernet transmit error.
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII RXD" *)
+    input [7:0] gmii_rxd, // Ethernet receive data.  (required)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII RX_DV" *)
+    input gmii_rx_dv, // Ethernet receive data valid. (required)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII RX_ER" *)
+    input gmii_rx_er, // Ethernet receive error. (required)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII CRS" *)
+    input gmii_crs, // Ethernet carrier sense.
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII COL" *)
+    input gmii_col, // Ethernet collision.
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII TX_CLK" *)
+    input gmii_tx_clk, // Ethernet transmit clock for 10/100Mb/s Ethernet speeds
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII GTX_CLK" *)
+    output gmii_gtx_clk, // Ethernet transmit clock for 1Gb/s Ethernet
+    (* X_INTERFACE_INFO = "xilinx.com:interface:gmii:1.0 GMII RX_CLK" *)
+    input gmii_rx_clk // Ethernet receive clock
 );
 
-`default_nettype none
+// QMTech Wukong board uses Realktek RTL8211EG PHY
 
-assign status_vector[15:9] = { mii_col, mii_crs, 2'b00 };
+assign status_vector[15:11] = 0;
 
-eth_mac_mii_fifo #(
+eth_mac_1g_gmii_fifo #(
     .TARGET("XILINX"),
+    .IODDR_STYLE("IODDR"),
     .CLOCK_INPUT_STYLE("BUFR"),
     .ENABLE_PADDING(1),
     .AXIS_DATA_WIDTH(8),
     .MIN_FRAME_LENGTH(64),
     .TX_FIFO_DEPTH(4096),
     .TX_FRAME_FIFO(1),
-    .RX_FIFO_DEPTH(4096),
+    .RX_FIFO_DEPTH(16384),
     .RX_FRAME_FIFO(1),
     .RX_DROP_BAD_FRAME(0),
     .RX_DROP_WHEN_FULL(1)
 )
 eth_mac_inst (
-    .rst(reset),
-    .logic_clk(clock),
+    .gtx_clk(clock125),
+    .gtx_rst(reset),
+    .logic_clk(clock125),
     .logic_rst(reset),
 
     .tx_axis_tdata(tx_axis_tdata),
@@ -91,14 +99,15 @@ eth_mac_inst (
     .rx_axis_tlast(rx_axis_tlast),
     .rx_axis_tuser(rx_axis_tuser),
 
-    .mii_rx_clk(mii_rx_clk),
-    .mii_rxd(mii_rxd),
-    .mii_rx_dv(mii_rx_dv),
-    .mii_rx_er(mii_rx_er),
-    .mii_tx_clk(mii_tx_clk),
-    .mii_txd(mii_txd),
-    .mii_tx_en(mii_tx_en),
-    .mii_tx_er(),
+    .gmii_rx_clk(gmii_rx_clk),
+    .gmii_rxd(gmii_rxd),
+    .gmii_rx_dv(gmii_rx_dv),
+    .gmii_rx_er(gmii_rx_er),
+    .gmii_tx_clk(gmii_gtx_clk),
+    .mii_tx_clk(gmii_tx_clk),
+    .gmii_txd(gmii_txd),
+    .gmii_tx_en(gmii_tx_en),
+    .gmii_tx_er(gmii_tx_er),
 
     .tx_fifo_overflow(status_vector[0]),
     .tx_fifo_bad_frame(status_vector[1]),
@@ -109,6 +118,7 @@ eth_mac_inst (
     .rx_fifo_overflow(status_vector[6]),
     .rx_fifo_bad_frame(status_vector[7]),
     .rx_fifo_good_frame(status_vector[8]),
+    .speed(status_vector[10:9]),
 
     .cfg_ifg(8'd12),
     .cfg_tx_enable(1'b1),

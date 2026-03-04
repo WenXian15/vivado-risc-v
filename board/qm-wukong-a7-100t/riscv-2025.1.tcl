@@ -385,7 +385,7 @@ proc create_hier_cell_IO { parentCell nameHier } {
   # Create interface pins
   create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 M_AXI
 
-  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:mii_rtl:1.0 MII
+  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:gmii_rtl:1.0 GMII
 
   create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI
 
@@ -745,7 +745,7 @@ proc create_root_design { parentCell } {
 
   # Create interface connections
   connect_bd_intf_net -intf_net DDR_ddr3_sdram [get_bd_intf_ports ddr3_sdram] [get_bd_intf_pins DDR/ddr3_sdram]
-  connect_bd_intf_net -intf_net IO_MII [get_bd_intf_ports eth] [get_bd_intf_pins IO/MII]
+  connect_bd_intf_net -intf_net IO_GMII [get_bd_intf_ports eth] [get_bd_intf_pins IO/GMII]
   connect_bd_intf_net -intf_net MEM_AXI4 [get_bd_intf_pins DDR/S_AXI] [get_bd_intf_pins RocketChip/MEM_AXI4]
   connect_bd_intf_net -intf_net io_axi_m [get_bd_intf_pins IO/M_AXI] [get_bd_intf_pins RocketChip/DMA_AXI4]
   connect_bd_intf_net -intf_net io_axi_s [get_bd_intf_pins IO/S_AXI] [get_bd_intf_pins RocketChip/IO_AXI4]

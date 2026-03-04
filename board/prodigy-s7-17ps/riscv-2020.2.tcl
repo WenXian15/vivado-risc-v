@@ -168,7 +168,6 @@ sdc_controller\
 ethernet_prodigy_s7_17ps\
 uart\
 "
-# removed fan_control
 
    set list_mods_missing ""
    common::send_gid_msg -ssname BD::TCL -id 2020 -severity "INFO" "Checking if the following modules exist in the project's sources: $list_check_mods ."
@@ -523,7 +522,7 @@ proc create_hier_cell_DDR { parentCell nameHier } {
     CONFIG.C0.DDR4_AUTO_AP_COL_A3 {true} \
     CONFIG.C0.DDR4_CasLatency {12} \
     CONFIG.C0.DDR4_CasWriteLatency {9} \
-    CONFIG.C0.DDR4_AxiAddressWidth {33} \
+    CONFIG.C0.DDR4_AxiAddressWidth {32} \
     CONFIG.C0.BANK_GROUP_WIDTH {2} \
     CONFIG.C0.CK_WIDTH {1} \
     CONFIG.C0.CKE_WIDTH {1} \
@@ -533,7 +532,6 @@ proc create_hier_cell_DDR { parentCell nameHier } {
     CONFIG.C0.DDR4_AxiArbitrationScheme {ROUND_ROBIN} \
     CONFIG.C0.DDR4_AxiNarrowBurst {true} \
     CONFIG.C0.DDR4_AxiIDWidth {8} \
-    # CONFIG.System_Clock {No_Buffer} \
  ] $mig_ddr4_0
 
   # Create interface connections
@@ -650,7 +648,6 @@ proc create_root_design { parentCell } {
   set util_ds_buf_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 util_ds_buf_0 ]
   set_property -dict [ list \
    CONFIG.DIFF_CLK_IN_BOARD_INTERFACE {custom} \
-   # CONFIG.USE_BOARD_FLOW {custom} \
  ] $util_ds_buf_0
 
   # Create interface connections
