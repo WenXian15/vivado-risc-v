@@ -34,15 +34,15 @@ Nexys Video is several times less expensive, academic discount is avaialble. It 
 Nexys A7 100T and Arty A7 100T are least expensive supported boards. They have small and slow FPGA, barely enough to run Linux on a single core RISC-V at 50MHz.
 
 ## Workstation
-[Ubuntu 20 LTS](https://ubuntu.com/download/desktop) machine with min 32GB RAM is recommended.
-sudo access required.
+[Ubuntu 20.04 or 24.04 LTS](https://ubuntu.com/download/desktop) machine with min 32GB RAM.
+sudo access required. Other versions or distributions of Linux are not supported in this repo.
 
-Alternatively, a Windows 10 machine with Ubuntu on Windows can be used to run the tools, see [Running RISC-V tools on Windows](docs/ubuntu-on-windows.md).
+Alternatively, a Windows 11 machine with Ubuntu on Windows can be used to run the tools, see [Running RISC-V tools on Windows](docs/ubuntu-on-windows.md).
 
 ## Software
 Download and install AMD/Xilinx
 [Vitis](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vitis.html).
-Supported Vitis versions are 2020.2, 2021.1, 2021.2, 2022.1, 2022.2, 2023.1, 2023.2, 2024.1, 2024.2, 2025.1.
+Supported Vitis versions are 2020.2, 2021.1, 2021.2, 2022.1, 2022.2, 2023.1, 2023.2, 2024.1, 2024.2, 2025.1, 2025.2.
 Vitis installation includes Vivado Design Suite - there is no need to install Vivado separately.
 
 Nexys Video, Nexys A7 100T and Arty A7 100T are supported by free version of Vivado. KC705, VC707 and Genesys 2 require Vivado license.
@@ -62,7 +62,7 @@ make update-submodules
 
 ## Build FPGA bitstream
 ```
-source /opt/Xilinx/2025.1/Vivado/settings64.sh
+source /opt/Xilinx/2025.2/Vivado/settings64.sh
 make CONFIG=rocket64b2 BOARD=nexys-video bitstream
 ```
 For KC705, use `BOARD=kc705`
@@ -132,7 +132,7 @@ Once all this is done, you can make the sd card without making the image:
 
 ## Program the FPGA flash memory
 ```
-source /opt/Xilinx/2025.1/Vivado/settings64.sh
+source /opt/Xilinx/2025.2/Vivado/settings64.sh
 make CONFIG=rocket64b2 BOARD=nexys-video flash
 ```
 Alternatively, [flash memory can be programmed using Vivado GUI](docs/vivado-flash.md).
@@ -160,7 +160,7 @@ ssh debian@debian
 
 Open Vivado:
 ```
-source /opt/Xilinx/2025.1/Vivado/settings64.sh
+source /opt/Xilinx/2025.2/Vivado/settings64.sh
 make CONFIG=rocket64b2 BOARD=nexys-video vivado-gui
 ```
 The IO block in the design is the best place to add device controllers, like GPIO.
