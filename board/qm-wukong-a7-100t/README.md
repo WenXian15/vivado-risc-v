@@ -5,7 +5,7 @@ https://github.com/ChinaQMTECH/QM_XC7A100T_WUKONG_BOARD
 
 Build with:
 
-    ./make.py BOARD=qm-wukong-a7-100t CONFIG=rocket64b2 bitstream
+    make BOARD=qm-wukong-a7-100t CONFIG=rocket64b2 bitstream
 
 The design uses the board's RTL8211EG PHY in GMII mode (125 MHz GTX clock
 generated on-chip) and the onboard DDR3 (256 MB, SSTL135, bank 16).
