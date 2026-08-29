@@ -4,8 +4,12 @@ module ethernet_qm_wukong_a7_100t (
     input reset,
 
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clock125 CLK" *)
-    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF TX_AXIS:RX_AXIS, ASSOCIATED_RESET reset, FREQ_HZ 125000000" *)
+    (* X_INTERFACE_PARAMETER = "FREQ_HZ 125000000" *)
     input wire clock125,
+
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clock100 CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF TX_AXIS:RX_AXIS, ASSOCIATED_RESET reset, FREQ_HZ 100000000" *)
+    input wire clock,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:axis:1.0 TX_AXIS TDATA" *)
     input wire [7:0] tx_axis_tdata,
@@ -82,7 +86,7 @@ eth_mac_1g_gmii_fifo #(
 eth_mac_inst (
     .gtx_clk(clock125),
     .gtx_rst(reset),
-    .logic_clk(clock125),
+    .logic_clk(clock),
     .logic_rst(reset),
 
     .tx_axis_tdata(tx_axis_tdata),
