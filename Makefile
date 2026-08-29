@@ -8,6 +8,7 @@ BOARD ?= nexys-video
 CONFIG ?= rocket64b2
 HW_SERVER_ADDR ?= localhost:3121
 JAVA_OPTIONS ?=
+VHDL_OPTIONS ?=
 CFG_FORMAT ?= mcs
 
 include board/$(BOARD)/Makefile.inc
@@ -95,14 +96,14 @@ workspace/gcc/riscv: workspace/gcc/tools.tar.gz
 debian-riscv64/initrd:
 	mkdir -p debian-riscv64
 	curl --netrc --location --header 'Accept: application/octet-stream' \
-	  https://api.github.com/repos/eugene-tarassov/vivado-risc-v/releases/assets/273267844 \
+	  https://api.github.com/repos/eugene-tarassov/vivado-risc-v/releases/assets/474844709 \
 	  -o $@.tmp
 	mv $@.tmp $@
 
 debian-riscv64/rootfs.tar.gz:
 	mkdir -p debian-riscv64
 	curl --netrc --location --header 'Accept: application/octet-stream' \
-	  https://api.github.com/repos/eugene-tarassov/vivado-risc-v/releases/assets/273267849 \
+	  https://api.github.com/repos/eugene-tarassov/vivado-risc-v/releases/assets/474844715 \
 	  -o $@.tmp
 	mv $@.tmp $@
 
@@ -193,7 +194,7 @@ opensbi-qemu:
 
 CONFIG_SCALA := $(subst rocket,Rocket,$(CONFIG))
 
-# valid ROCKET_FREQ_MHZ values (MHz): 160 125 100 80 62.5 50 40 31.25 25 20
+# valid ROCKET_FREQ_MHZ values (MHz): 250 200 160 125 100 80 62.5 50 40 31.25 25 20
 ROCKET_FREQ_MHZ ?= $(shell awk '$$3 != "" && "$(BOARD)" ~ $$1 && "$(CONFIG_SCALA)" ~ ("^" $$2 "$$") {print $$3; exit}' board/rocket-freq)
 
 ROCKET_CLOCK_FREQ := $(shell echo - | awk '{printf("%.0f\n", $(ROCKET_FREQ_MHZ) * 1000000)}')
@@ -290,7 +291,7 @@ workspace/$(CONFIG)/rocket.vhdl: workspace/$(CONFIG)/system-$(BOARD).v
 	  vhdl-wrapper/src/net/largest/riscv/vhdl/Main.java
 	$(JAVA_PATH)/java -Xmx4G -Xss8M $(JAVA_OPTIONS) -cp \
 	  vhdl-wrapper/src:vhdl-wrapper/bin:vhdl-wrapper/antlr-4.8-complete.jar \
-	  net.largest.riscv.vhdl.Main -m $(CONFIG_SCALA) \
+	  net.largest.riscv.vhdl.Main -m $(CONFIG_SCALA) $(VHDL_OPTIONS) \
 	  workspace/$(CONFIG)/system-$(BOARD).v >$@
 
 # --- utility make targets to run SBT command line ---
@@ -304,6 +305,9 @@ rocket-sbt:
 	cd rocket-chip && $(SBT)
 
 # --- generate Vivado Project ---
+
+# Multi-threading appears broken in Vivado. It causes intermittent failures.
+MAX_THREADS ?= 1
 
 .PHONY: vivado-tcl vivado-project vivado-gui bitstream
 
@@ -320,7 +324,8 @@ prm_file    = workspace/$(CONFIG)/$(proj_name).prm
 vivado      = env XILINX_LOCAL_USER_DATA=no vivado -mode batch -nojournal -nolog -notrace -quiet
 
 workspace/$(CONFIG)/system-$(BOARD).tcl: workspace/$(CONFIG)/rocket.vhdl workspace/$(CONFIG)/system-$(BOARD).v
-	echo "set vivado_board_name $(BOARD)" >$@
+	echo "set_param general.maxThreads $(MAX_THREADS)" >$@
+	echo "set vivado_board_name $(BOARD)" >>$@
 	# if [ "$(BOARD_PART)" != "" -a "$(BOARD_PART)" != "NONE" ] ; then echo "set vivado_board_part $(BOARD_PART)" >>$@ ; fi
 	# if [ "$(BOARD_CONFIG)" != "" ] ; then echo "set board_config $(BOARD_CONFIG)" >>$@ ; fi
 	echo "set xilinx_part $(XILINX_PART)" >>$@
@@ -340,24 +345,21 @@ vivado-project: $(proj_time)
 
 # --- generate FPGA bitstream ---
 
-# Multi-threading appears broken in Vivado. It causes intermittent failures.
-MAX_THREADS ?= 1
-
 $(synthesis): $(proj_time)
-	echo "set_param general.maxThreads $(MAX_THREADS)" >>$(proj_path)/make-synthesis.tcl
-	echo "open_project $(proj_file)" >$(proj_path)/make-synthesis.tcl
+	echo "set_param general.maxThreads $(MAX_THREADS)" >$(proj_path)/make-synthesis.tcl
+	echo "open_project $(proj_file)" >>$(proj_path)/make-synthesis.tcl
 	echo "update_compile_order -fileset sources_1" >>$(proj_path)/make-synthesis.tcl
 	echo "reset_run synth_1" >>$(proj_path)/make-synthesis.tcl
-	echo "launch_runs -jobs $(MAX_THREADS) synth_1" >>$(proj_path)/make-synthesis.tcl
+	echo "launch_runs synth_1" >>$(proj_path)/make-synthesis.tcl
 	echo "wait_on_run synth_1" >>$(proj_path)/make-synthesis.tcl
 	$(vivado) -source $(proj_path)/make-synthesis.tcl
 	if find $(proj_path) -name "*.log" -exec cat {} \; | grep 'ERROR: ' ; then exit 1 ; fi
 
 $(bitstream): $(synthesis)
-	echo "set_param general.maxThreads $(MAX_THREADS)" >>$(proj_path)/make-bitstream.tcl
-	echo "open_project $(proj_file)" >$(proj_path)/make-bitstream.tcl
+	echo "set_param general.maxThreads $(MAX_THREADS)" >$(proj_path)/make-bitstream.tcl
+	echo "open_project $(proj_file)" >>$(proj_path)/make-bitstream.tcl
 	echo "reset_run impl_1" >>$(proj_path)/make-bitstream.tcl
-	echo "launch_runs -to_step write_bitstream -jobs $(MAX_THREADS) impl_1" >>$(proj_path)/make-bitstream.tcl
+	echo "launch_runs -to_step write_bitstream impl_1" >>$(proj_path)/make-bitstream.tcl
 	echo "wait_on_run impl_1" >>$(proj_path)/make-bitstream.tcl
 	$(vivado) -source $(proj_path)/make-bitstream.tcl
 	if find $(proj_path) -name "*.log" -exec cat {} \; | grep 'ERROR: ' ; then exit 1 ; fi
