@@ -18,6 +18,7 @@ add_files -norecurse -fileset $source_fileset $files
 
 set files [list \
   [file normalize ../../board/${vivado_board_name}/ethernet.xdc] \
+  [file normalize ../../board/${vivado_board_name}/phy.xdc] \
   [file normalize ../../ethernet/verilog-ethernet/lib/axis/syn/vivado/sync_reset.tcl] \
   [file normalize ../../ethernet/verilog-ethernet/lib/axis/syn/vivado/axis_async_fifo.tcl] \
   [file normalize ../../ethernet/verilog-ethernet/syn/vivado/eth_mac_fifo.tcl] \
