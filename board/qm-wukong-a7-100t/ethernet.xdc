@@ -32,14 +32,17 @@ set_property -dict { PACKAGE_PIN K1   IOSTANDARD LVCMOS33 } [get_ports { eth_txd
 set_property -dict { PACKAGE_PIN U4   IOSTANDARD LVCMOS33 } [get_ports { eth_col        }];
 set_property -dict { PACKAGE_PIN U2   IOSTANDARD LVCMOS33 } [get_ports { eth_crs        }];
 
+# RX: 125 MHz source-synchronous input
 create_clock -period 8.000 -name eth_rx_clk [get_ports eth_rx_clk]
 set_input_delay -add_delay -clock eth_rx_clk -max 6.00 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
-set_input_delay -add_delay -clock eth_rx_clk -min 0.00 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
+set_input_delay -add_delay -clock eth_rx_clk -min -2.50 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
 
-create_clock -period 8.000 -name eth_gtx_clk [get_ports eth_gtx_clk]
-set_output_delay -add_delay -clock eth_gtx_clk -max 2.50 [get_ports { eth_txd* eth_tx_en eth_tx_er }]
-set_output_delay -add_delay -clock eth_gtx_clk -min 0.00 [get_ports { eth_txd* eth_tx_en eth_tx_er }]
+# The design runs gigabit only: the MAC always selects the on-chip 125 MHz
+# GTX clock (mii_select = 0), so the PHY's 10/100 M tx_clk is an unused,
+# asynchronous clock. Do not create a clock on the eth_gtx_clk output port -
+# it is forwarded from the internal 125 MHz tree and a second definition
+# there just creates false cross-domain paths.
 
 create_clock -period 40.000 -name eth_tx_clk [get_ports eth_tx_clk]
-set_output_delay -add_delay -clock eth_tx_clk -max 12.00 [get_ports { eth_txd* eth_tx_en }]
-set_output_delay -add_delay -clock eth_tx_clk -min  0.00 [get_ports { eth_txd* eth_tx_en }]
+set_clock_groups -asynchronous -group [get_clocks eth_tx_clk] \
+    -group [get_clocks -quiet {eth_rx_clk clk_out1_riscv_clk_wiz_0_0 clk_out2_riscv_clk_wiz_0_0 clk_out3_riscv_clk_wiz_0_0 clk_out4_riscv_clk_wiz_0_0}]
