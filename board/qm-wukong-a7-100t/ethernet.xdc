@@ -32,10 +32,17 @@ set_property -dict { PACKAGE_PIN K1   IOSTANDARD LVCMOS33 } [get_ports { eth_txd
 set_property -dict { PACKAGE_PIN U4   IOSTANDARD LVCMOS33 } [get_ports { eth_col        }];
 set_property -dict { PACKAGE_PIN U2   IOSTANDARD LVCMOS33 } [get_ports { eth_crs        }];
 
-# RX: 125 MHz source-synchronous input
+# RX: 125 MHz source-synchronous input. RTL8211EG launches data with
+# ~2.5 ns of hold after the clock edge, so the minimum input delay is
+# positive.
 create_clock -period 8.000 -name eth_rx_clk [get_ports eth_rx_clk]
 set_input_delay -add_delay -clock eth_rx_clk -max 6.00 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
-set_input_delay -add_delay -clock eth_rx_clk -min -2.50 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
+set_input_delay -add_delay -clock eth_rx_clk -min 2.50 [get_ports { eth_rxd* eth_rx_dv eth_rx_er }]
+
+# The rocket ethernet core (100 MHz) resets the MAC (125 MHz GTX domain)
+# asynchronously. Reset assertion is intentionally asynchronous; the IP's
+# internal reset synchronizers handle deassertion.
+set_false_path -to [get_pins -hier -quiet -filter {NAME =~ *eth_mac_inst* && REF_PIN_NAME == R}]
 
 # The design runs gigabit only: the MAC always selects the on-chip 125 MHz
 # GTX clock (mii_select = 0), so the PHY's 10/100 M tx_clk is an unused,
