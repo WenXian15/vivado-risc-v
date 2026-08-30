@@ -509,7 +509,7 @@ proc create_hier_cell_IO { parentCell nameHier } {
  ] $xlconstant_0
 
   # Create interface connections
-  connect_bd_intf_net -intf_net EthernetMII [get_bd_intf_pins MII] [get_bd_intf_pins ethernet_stream_0/MII]
+  connect_bd_intf_net -intf_net Ethernet_GMII [get_bd_intf_pins GMII] [get_bd_intf_pins ethernet_stream_0/GMII]
   connect_bd_intf_net -intf_net Ethernet_TX_AXIS [get_bd_intf_pins Ethernet/TX_AXIS] [get_bd_intf_pins ethernet_stream_0/TX_AXIS]
   connect_bd_intf_net -intf_net S01_AXI_1 [get_bd_intf_pins Ethernet/M_AXI] [get_bd_intf_pins io_axi_m/S01_AXI]
   connect_bd_intf_net -intf_net UART_RS232 [get_bd_intf_pins UART] [get_bd_intf_pins UART/RS232]
@@ -625,7 +625,7 @@ proc create_hier_cell_DDR { parentCell nameHier } {
   write_mig_file_riscv_mig_7series_0_0 $str_mig_file_path
 
   set_property -dict [ list \
-   CONFIG.BOARD_MIG_PARAM {ddr3_sdram} \
+   CONFIG.BOARD_MIG_PARAM {Custom} \
    CONFIG.MIG_DONT_TOUCH_PARAM {Custom} \
    CONFIG.RESET_BOARD_INTERFACE {Custom} \
    CONFIG.XML_INPUT_FILE {mig_a.prj} \
@@ -709,7 +709,7 @@ proc create_root_design { parentCell } {
   set sdio_clk [ create_bd_port -dir O sdio_clk ]
   set sdio_cmd [ create_bd_port -dir IO sdio_cmd ]
   set sdio_dat [ create_bd_port -dir IO -from 3 -to 0 sdio_dat ]
-  set sys_clock [ create_bd_port -dir I -type clk sys_clock ]
+  set sys_clock [ create_bd_port -dir I -type clk -freq_hz 50000000 sys_clock ]
 
   # Create instance: DDR
   create_hier_cell_DDR [current_bd_instance .] DDR
